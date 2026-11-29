@@ -371,15 +371,12 @@ Local<FunctionTemplate> NewMethodTemplate(
 void SetMethodFromTemplate(Local<Context> context,
                            Local<Object> that,
                            const std::string_view name,
-                           Local<FunctionTemplate> t,
-                           bool set_function_name) {
+                           Local<FunctionTemplate> t) {
   Isolate* isolate = Isolate::GetCurrent();
   Local<Function> function = t->GetFunction(context).ToLocalChecked();
   Local<String> name_string = NewMethodName(isolate, name);
   that->Set(context, name_string, function).Check();
-  if (set_function_name) {
-    function->SetName(name_string);  // NODE_SET_METHOD() compatibility.
-  }
+  function->SetName(name_string);  // NODE_SET_METHOD() compatibility.
 }
 
 // Installs `t` on the prototype or instance template of `that` as `name`.
@@ -403,8 +400,7 @@ void SetMethod(Local<Context> context,
       that,
       name,
       NewMethodTemplate(
-          Isolate::GetCurrent(), callback, SideEffectType::kHasSideEffect),
-      true);
+          Isolate::GetCurrent(), callback, SideEffectType::kHasSideEffect));
 }
 
 void SetMethod(Isolate* isolate,
@@ -438,8 +434,7 @@ void SetFastMethod(Local<Context> context,
                         NewMethodTemplate(Isolate::GetCurrent(),
                                           slow_callback,
                                           SideEffectType::kHasSideEffect,
-                                          c_function),
-                        false);
+                                          c_function));
 }
 
 void SetFastMethodNoSideEffect(Local<Context> context,
@@ -453,8 +448,7 @@ void SetFastMethodNoSideEffect(Local<Context> context,
                         NewMethodTemplate(Isolate::GetCurrent(),
                                           slow_callback,
                                           SideEffectType::kHasNoSideEffect,
-                                          c_function),
-                        false);
+                                          c_function));
 }
 
 void SetFastMethodNoSideEffect(Isolate* isolate,
@@ -502,8 +496,7 @@ void SetFastMethodNoSideEffect(Local<Context> context,
                         NewMethodTemplate(Isolate::GetCurrent(),
                                           slow_callback,
                                           SideEffectType::kHasNoSideEffect,
-                                          methods),
-                        false);
+                                          methods));
 }
 
 void SetMethodNoSideEffect(Local<Context> context,
@@ -515,8 +508,7 @@ void SetMethodNoSideEffect(Local<Context> context,
       that,
       name,
       NewMethodTemplate(
-          Isolate::GetCurrent(), callback, SideEffectType::kHasNoSideEffect),
-      true);
+          Isolate::GetCurrent(), callback, SideEffectType::kHasNoSideEffect));
 }
 
 void SetMethodNoSideEffect(Isolate* isolate,
